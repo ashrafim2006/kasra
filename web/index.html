@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; frame-src 'none'; base-uri 'none'">
+  <title>Kasra</title>
+  <link rel="stylesheet" href="mathlive-fonts.css">
+  <link rel="stylesheet" href="mathlive-static.css">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="mathlive.min.js"></script>
+  <script defer src="formula.js"></script>
+  <script defer src="editor.js"></script>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <svg viewBox="0 0 42 42" width="38" height="38" aria-hidden="true">
+        <rect width="42" height="42" rx="13" fill="var(--primary)"/>
+        <path d="M12 9v24m0-12L28 9M12 21l17 12" fill="none" stroke="white" stroke-width="3.3" stroke-linecap="round"/>
+        <circle cx="27" cy="21" r="3" fill="#9af2d7"/>
+      </svg><b data-t="brand"></b>
+    </div>
+    <i></i>
+    <button id="new" data-icon="new" data-tip="new"></button>
+    <button id="open" data-icon="open" data-tip="open"></button>
+    <button id="save" data-icon="save" data-tip="save"></button>
+    <span id="filename"></span>
+    <div class="stretch"></div>
+    <button id="float" data-icon="float" data-tip="float"></button>
+    <button id="theme" data-icon="moon" data-tip="theme"></button>
+    <button id="settings" data-icon="settings" data-tip="settings"></button>
+    <i></i>
+    <button id="copy" class="outlined" data-icon="copy" data-tip="copy"><span data-t="copy"></span></button>
+    <button id="insert" class="primary" data-icon="word" data-tip="insert"><span data-t="insert"></span></button>
+  </header>
+  <section class="palette">
+    <nav><div id="tabs"></div><button id="search" data-icon="search" data-tip="search"><span data-t="search"></span><kbd>Ctrl K</kbd></button></nav>
+    <div id="tools"></div>
+  </section>
+  <main>
+    <div id="canvas">
+      <div class="topline">
+        <span class="dot"></span><strong data-t="visual"></strong>
+        <div class="stretch"></div>
+        <button id="undo" data-icon="undo" data-tip="undo"></button>
+        <button id="redo" data-icon="redo" data-tip="redo"></button>
+        <i></i>
+        <button id="spaceMinus" data-icon="narrow" data-tip="spaceMinus"></button>
+        <button id="spacePlus" data-icon="wide" data-tip="spacePlus"></button>
+      </div>
+      <div class="sheet" dir="ltr">
+        <math-field id="math" math-virtual-keyboard-policy="manual" smart-fence></math-field>
+        <div id="hint" data-t="hint"></div>
+      </div>
+      <div id="examples"><small data-t="examples"></small></div>
+    </div>
+    <section id="code">
+      <div class="topline"><b dir="ltr"><em>&lt;/&gt;</em> LaTeX</b><span id="warning" data-t="warning" hidden></span><div class="stretch"></div>
+        <button id="copySource" data-icon="copy" data-tip="copy"></button>
+        <button id="toggleCode" data-icon="down" data-tip="code"></button>
+      </div>
+      <textarea dir="ltr" spellcheck="false" id="source" aria-label="LaTeX" placeholder="\frac{a}{b}"></textarea>
+    </section>
+  </main>
+  <footer>
+    <label><span data-t="output"></span><select id="size" dir="ltr"></select></label>
+    <i></i><button id="spacing" data-icon="wide"><span id="spacingLabel"></span></button>
+    <i></i><button id="digitToggle"><span id="digitsLabel"></span></button>
+    <div class="stretch"></div>
+    <button id="hotkeys" data-icon="keys" data-tip="hotkeys"></button>
+    <i></i>
+    <div class="zoom" dir="ltr"><button id="minus" data-icon="minus" data-tip="minus"></button><button id="zoom" data-tip="resetZoom"></button><button id="plus" data-icon="plus" data-tip="plus"></button></div>
+  </footer>
+
+  <dialog id="prefs">
+    <form method="dialog">
+      <div class="title"><h2 data-t="settings"></h2><button data-icon="x" data-tip="close"></button></div>
+      <div class="fields">
+        <label><span data-t="language"></span><select id="lang"><option value="fa">فارسی</option><option value="en">English</option></select></label>
+        <label><span data-t="theme"></span><select id="appearance"><option value="day" data-t="day"></option><option value="night" data-t="night"></option></select></label>
+        <label><span data-t="digits"></span><select id="number"><option value="fa" data-t="faDigits"></option><option value="en" data-t="enDigits"></option></select></label>
+        <label><span data-t="font"></span><select id="font" dir="ltr"></select></label>
+        <small id="missing" data-t="missing"></small>
+        <label><span data-t="output"></span><select id="points" dir="ltr"></select></label>
+        <label><span data-t="match"></span><input type="checkbox" id="match"></label>
+        <label><span data-t="showSource"></span><input type="checkbox" id="showSource"></label>
+        <label><span data-t="smart"></span><input type="checkbox" id="smart"></label>
+        <label><span data-t="spacing"></span><output id="spaceValue"></output><input type="range" dir="ltr" id="space" min="40" max="180" step="5"></label>
+        <label><span data-t="brace"></span><output id="braceValue"></output><input type="range" dir="ltr" id="brace" min="65" max="120" step="1"></label>
+        <label><span data-t="offset"></span><output id="offsetValue"></output><input type="range" dir="ltr" id="offset" min="-30" max="30" step="1"></label>
+        <small data-t="note"></small>
+      </div>
+      <div class="actions"><button type="button" id="reset" data-t="reset"></button><button class="primary" data-t="done"></button></div>
+    </form>
+  </dialog>
+  <dialog id="finder"><input type="search" id="query" autocomplete="off"><div id="results"></div></dialog>
+  <dialog id="shortcuts"><div class="title"><h2 data-t="hotkeys"></h2><button id="dismiss" data-icon="x" data-tip="close"></button></div><div id="keyList"></div></dialog>
+  <section id="batch" hidden><h2 data-t="working"></h2><p></p><button class="primary" id="finish" data-t="close" hidden></button></section>
+  <div id="toast" role="status" hidden></div>
+</body>
+</html>
