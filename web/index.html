@@ -37,7 +37,13 @@
   </header>
   <section class="palette">
     <nav><button id="library" data-icon="grid" data-tip="library"><span data-t="library"></span></button><div id="tabs"></div><button id="search" data-icon="search" data-tip="search"><span data-t="search"></span><kbd>Ctrl K</kbd></button></nav>
-    <div class="strip"><div id="tools"></div><button id="more" data-tip="more"></button></div>
+    <div class="strip">
+      <div id="tools"></div>
+      <div class="toolPages">
+        <button id="more" data-tip="more"></button>
+        <div><button id="previousTools" data-tip="previousTools">‹</button><button id="nextTools" data-tip="nextTools">›</button></div>
+      </div>
+    </div>
   </section>
   <main>
     <div id="canvas">
@@ -103,23 +109,10 @@
     <div class="browse">
       <aside id="categories"></aside>
       <div class="collection">
-        <div class="galleryHead"><strong id="collectionName"></strong><button class="outlined" id="atom" data-t="atom" hidden></button></div>
+        <div class="galleryHead"><strong id="collectionName"></strong></div>
         <div id="symbols"></div>
       </div>
     </div>
-  </dialog>
-  <dialog id="nucleus">
-    <div class="title"><h2 data-t="atom"></h2><button id="atomClose" data-icon="x" data-tip="close"></button></div>
-    <div class="fields">
-      <div id="atomPreview"></div>
-      <label><span data-t="element"></span><select id="element" dir="ltr"></select></label>
-      <label><span data-t="atomic"></span><input id="atomic" type="checkbox" checked></label>
-      <label><span data-t="mass"></span><input id="mass" dir="ltr" inputmode="numeric" maxlength="3" placeholder="23"></label>
-      <label><span data-t="quantity"></span><input id="quantity" dir="ltr" inputmode="numeric" maxlength="3" placeholder="2"></label>
-      <label><span data-t="charge"></span><input id="charge" dir="ltr" maxlength="3" placeholder="2+"></label>
-      <small id="invalidAtom" data-t="invalidAtom" hidden></small>
-    </div>
-    <div class="actions"><button id="atomReset" data-t="reset"></button><button class="primary" id="atomInsert" data-t="place"></button></div>
   </dialog>
   <dialog id="shortcuts"><div class="title"><h2 data-t="hotkeys"></h2><button id="dismiss" data-icon="x" data-tip="close"></button></div><div id="keyList"></div></dialog>
   <section id="batch" hidden><h2 data-t="working"></h2><p></p><button class="primary" id="finish" data-t="close" hidden></button></section>

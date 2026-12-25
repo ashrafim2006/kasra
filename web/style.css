@@ -39,12 +39,19 @@ nav{height:49px;justify-content:space-between;border-bottom:1px solid var(--line
 #tabs .active{color:var(--accent);border-bottom-color:currentColor}
 #search{background:var(--bg);color:var(--muted);font-size:13px;padding:0 10px}
 kbd{font:12px "Segoe UI";border:1px solid var(--line);background:var(--panel);border-radius:5px;padding:1px 5px;direction:ltr}
-#tools{height:91px;padding:8px 24px}
-#tools button{flex:1 0 65px;flex-direction:column;gap:4px;height:68px;border-radius:10px;max-width:118px}
+#tools{display:grid;grid-template-columns:repeat(var(--cols,1),minmax(0,1fr));grid-template-rows:repeat(2,55px);padding:4px 0;overflow:hidden}
+#tools button{width:100%;height:100%;min-width:0;flex-direction:column;gap:1px;padding:1px;overflow:hidden}
 #tools button:hover,.active,#results button:hover{background:var(--mint);color:var(--accent)}
-#tools small{font-size:12px}
-#tools .formula{height:35px;display:grid;align-items:center;font-size:19px}
-#tools .tall{font-size:13px}
+#tools small{font-size:11px;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+#tools .formula{height:32px;display:grid;align-content:center;font-size:17px}
+#tools .tall{font-size:11px}
+#tools .formula:has(.ML__mtable){font-size:8px}
+.toolPages{width:80px;text-align:center}
+.toolPages div{display:flex;justify-content:center;gap:3px;margin-top:3px}
+.toolPages div button{direction:ltr}
+.toolPages div button{font:23px/1 "Segoe UI";height:30px;width:34px;background:var(--soft)}
+.toolPages #more{font-size:12px;padding:0 6px;width:100%}
+[dir=rtl] .toolPages div button{transform:scaleX(-1)}
 .formula{direction:ltr;pointer-events:none}
 main{flex:1;min-height:0;margin:18px 24px 14px;display:flex;flex-direction:column;gap:12px}
 #canvas,#code{border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);background-color:var(--panel);display:flex;flex-direction:column;overflow:hidden}
@@ -94,8 +101,7 @@ input[type=range]{width:33%}
 [hidden]{display:none!important}
 .strip,#slots,.galleryHead{display:flex;align-items:center}
 .strip{padding-inline:15px;gap:6px}
-.strip #tools{flex:1;padding-inline:0;gap:3px}
-.strip #tools button{min-width:max-content;padding:0 10px}
+.strip #tools{flex:1;min-width:0;gap:2px}
 #library,#more,#codeVisibility{color:var(--accent);background:var(--mint);font-weight:600;flex-shrink:0}
 #more,#library{padding-inline:12px}
 #tabs{flex:1;gap:10px;scrollbar-width:thin}
@@ -120,13 +126,7 @@ input[type=range]{width:33%}
 #symbols .formula{display:grid;place-items:center;flex:1;font-size:20px;max-width:100%}
 #symbols .tall{font-size:13px}
 #symbols small{color:var(--muted);font-size:12px;max-width:100%;text-overflow:ellipsis;overflow:hidden}
-#symbols.elements{grid-template-columns:repeat(auto-fill,minmax(84px,1fr))}
-button sup{position:absolute;top:3px;left:5px;color:var(--accent);font-size:11px}
 #tools button,#results button{position:relative}
-#results button sup{position:static}
-#atomPreview{display:grid;place-items:center;min-height:85px;font-size:34px;background:var(--bg);border-radius:12px}
-#nucleus input:not([type=checkbox]){background:var(--bg);border:1px solid var(--line);border-radius:6px;width:45%;padding:5px 8px}
-#invalidAtom{color:var(--warn)}
 button:disabled{opacity:.5;cursor:default}
 @media(max-width:820px){
  #tabs{gap:4px} #tabs button{padding-inline:3px}
@@ -136,13 +136,12 @@ button:disabled{opacity:.5;cursor:default}
  #categories button{font-size:12px}
 }
 .compact #examples,.compact #hint,.compact #filename,.compact #tools small{display:none}
-.compact #tools{height:52px;padding:0 8px}
-.compact #tools button{height:42px;flex-basis:46px}
+.compact #tools{grid-template-rows:repeat(2,35px);padding:1px 0}
 .compact .topline{padding:2px 10px}
 @media(max-width:950px){
  header,nav,footer,#tools{padding-inline:10px} main{margin:10px}
  #tabs{gap:6px} #filename,#search kbd,#search span,.brand b{display:none}
- #tools button{flex-basis:60px} header{gap:2px}
+ header{gap:2px}
 }
 @media(max-width:750px){
  #examples,#copy span,#insert span,footer i,.topline strong,.dot{display:none}
@@ -150,8 +149,8 @@ button:disabled{opacity:.5;cursor:default}
  footer{gap:3px} #spacing svg{display:none}
 }
 @media(max-height:650px){
- header{height:49px} nav{height:39px} #tools{height:61px;padding-block:0}
- #tools button{height:50px} #tools small,#examples,#hint{display:none}
+ header{height:49px} nav{height:39px} #tools{grid-template-rows:repeat(2,35px);padding-block:0}
+ #tools small,#examples,#hint{display:none}
  main{margin-block:6px;gap:5px} #source{height:39px} footer{height:36px}
  .topline,#code .topline{padding-block:1px}
 }

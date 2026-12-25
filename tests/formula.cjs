@@ -1,6 +1,6 @@
 const assert = require('node:assert/strict');
 const {digits,scan,convertAll,toMathML} = require('../web/formula.js');
-const {groups,elements,elementNames}=require('../web/symbols.js');
+const {groups}=require('../web/symbols.js');
 (async () => {
   global.MathLive = await import('../.deps/package/mathlive-ssr.min.mjs');
   assert.equal(digits('0١۲3۴56۷89', true), '۰۱۲۳۴۵۶۷۸۹');
@@ -24,11 +24,11 @@ const {groups,elements,elementNames}=require('../web/symbols.js');
     assert.equal(convertAll('$'+latex+'$',false)[0].xml,null);
   }
   console.log('Formula conversion tests passed');
-  assert.equal(new Set(elements).size,118);
-  assert.equal(elementNames.length,118);
-  assert.equal(elements[10],'Na');
-  assert.equal(elements[78],'Au');
-  assert.equal(elements[117],'Og');
+  assert.ok(!groups.some(g=>g[0][1]==='Elements'));
+  for(const name of ['Structures','Chemistry']) {
+    const tool=groups.find(g=>g[0][1]===name).find(tool=>tool[1]==='Four corners');
+    assert.equal(tool[2].match(/#\?/g).length,5);
+  }
   let count=0;
   for(const [category,...tools] of groups) for(const [fa,en,template,sample] of tools) {
     assert.ok(fa && en && template,category[1]);

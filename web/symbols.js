@@ -47,7 +47,6 @@ catalog('شیمی','Chemistry',String.raw`
 عنصر|Element|\mathrm{#?}|\mathrm{Na}
 ایزوتوپ|Isotope|{}^{#?}_{#?}\mathrm{#?}|{}^{A}_{Z}\mathrm{X}|عدد اتمی عدد جرمی هسته
 یون|Ion|\mathrm{#?}^{#?}|\mathrm{Ca}^{2+}|بار یون
-یون کامل|Nuclide ion|{}^{#?}_{#?}\mathrm{#?}_{#?}^{#?}|{}^{A}_{Z}\mathrm{X}_{n}^{q}
 مولکول|Molecule|\mathrm{#?}_{#?}|\mathrm{O}_{2}
 واکنش|Reaction|#?\rightarrow #?|\mathrm{A}\to\mathrm{B}|معادله واکنش
 تعادل|Equilibrium|\rightleftharpoons
@@ -411,31 +410,19 @@ const units=[['یکاها','Units'], ...unitSymbols.map(unit=>[unit,unit,'\\,\\m
 اهم|Ohm|\Omega
 سلسیوس|Celsius|^{\circ}\mathrm{C}|\degree\mathrm{C}
 `).slice(1)];
-// Atomic numbers follow the order of the CIAAW table (https://ciaaw.org/atomic-weights.htm).
-const elements=`H He
-Li Be B C N O F Ne
-Na Mg Al Si P S Cl Ar
-K Ca Sc Ti V Cr Mn Fe Co Ni Cu Zn Ga Ge As Se Br Kr
-Rb Sr Y Zr Nb Mo Tc Ru Rh Pd Ag Cd In Sn Sb Te I Xe
-Cs Ba La Ce Pr Nd Pm Sm Eu Gd Tb Dy Ho Er Tm Yb Lu Hf Ta W Re Os Ir Pt Au Hg Tl Pb Bi Po At Rn
-Fr Ra Ac Th Pa U Np Pu Am Cm Bk Cf Es Fm Md No Lr Rf Db Sg Bh Hs Mt Ds Rg Cn Nh Fl Mc Lv Ts Og`.split(/\s+/);
-const elementNames=`هیدروژن هلیم
-لیتیم بریلیم بور کربن نیتروژن اکسیژن فلوئور نئون
-سدیم منیزیم آلومینیوم سیلیسیم فسفر گوگرد کلر آرگون
-پتاسیم کلسیم اسکاندیم تیتانیوم وانادیم کروم منگنز آهن کبالت نیکل مس روی گالیم ژرمانیم آرسنیک سلنیم برم کریپتون
-روبیدیم استرانسیم ایتریم زیرکونیم نیوبیم مولیبدن تکنسیم روتنیم رودیم پالادیم نقره کادمیم ایندیم قلع آنتیموان تلوریم ید زنون
-سزیم باریم لانتان سریم پراسئودیمیم نئودیمیم پرومتیم ساماریم یوروپیم گادولینیم تربیم دیسپروزیم هولمیم اربیم تولیم ایتربیم لوتتیم هافنیم تانتال تنگستن رنیوم اسمیم ایریدیم پلاتین طلا جیوه تالیم سرب بیسموت پولونیم استاتین رادون
-فرانسیم رادیم اکتینیم توریم پروتاکتینیم اورانیم نپتونیم پلوتونیم آمریسیم کوریم برکلیم کالیفرنیم اینشتینیم فرمیم مندلیفیم نوبلیم لارنسیم رادرفوردیم دوبنیم سیبورگیم بوریم هاسیم مایتنریم دارمشتاتیم رونتگنیم کوپرنیسیم نیهونیم فلروویم مسکوویم لیورموریم تنسین اوگانسون`.split(/\s+/);
-const periodic=[['عناصر','Elements'],...elements.map((s,i)=>[elementNames[i],s,'\\mathrm{'+s+'}',null,'#'+(i+1),i+1])];
+// Empty base isolates the left scripts from whatever precedes the template.
+const corners=['اندیس چهارگوشه','Four corners','{}^{#?}_{#?}{#?}^{#?}_{#?}','{}^{a}_{b}X^{c}_{d}','بالا پایین چپ راست چهار گوشه توان اندیس'];
+const chemicalCorners=['اندیس چهارگوشه','Four corners','{}^{#?}_{#?}\\mathrm{#?}^{#?}_{#?}','{}^{A}_{Z}\\mathrm{X}_{n}^{q}','عدد اتمی جرم بار یون چهار گوشه'];
 
 function expandCatalog(base) {
   const byName=Object.fromEntries(base.map(g=>[g[0][1],g]));
   for(const [key,rows] of Object.entries(additions)) byName[key].push(...catalog('','',rows).slice(1));
   const {Structures,Operators,Greek,Functions,Sets,Physics}=byName;
   const braceIndex=Structures.findIndex(row=>row[1]==='Right brace');
-  Structures.splice(2,0,Structures.splice(braceIndex,1)[0]);
+  Structures.splice(2,0,Structures.splice(braceIndex,1)[0],corners);
+  subjects.find(g=>g[0][1]==='Chemistry').splice(1,0,chemicalCorners);
   const functions=[['مثلثات و توابع','Trigonometry'],...trig,...Functions.slice(1)];
-  return [Structures,...subjects.slice(0,2),Physics,functions,...subjects.slice(2),periodic,calculus,Operators,Greek,Sets,units];
+  return [Structures,...subjects.slice(0,2),Physics,functions,...subjects.slice(2),calculus,Operators,Greek,Sets,units];
 }
 const baseGroups = [
   [['ساختارها','Structures'],
@@ -458,4 +445,4 @@ const baseGroups = [
   [['فیزیک','Physics'],['مشتق جزئی','Partial','\\partial'],['نابلا','Nabla','\\nabla'],['پلانک','Planck','\\hbar'],['درجه','Degree','^{\\circ}','\\circ'],['زاویه','Angle','\\angle'],['عمود','Perp','\\perp'],['موازی','Parallel','\\parallel'],['تغییر','Delta','\\Delta'],['یکا','Unit','\\,\\mathrm{#?}','\\mathrm{kg}'],['علامت میانگین','Mean','\\bar{#@}','\\bar{x}'],['کلاه','Hat','\\hat{#@}','\\hat{v}'],['فلش','Arrow','\\to']]
 ];
 const groups=expandCatalog(baseGroups);
-if(typeof module!=='undefined') module.exports={groups,elements,elementNames};
+if(typeof module!=='undefined') module.exports={groups};

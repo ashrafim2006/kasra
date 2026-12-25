@@ -27,7 +27,7 @@ public class Tests {
         editor=new Editor(new[]{"--test"}) {Width=1120,Height=760,ShowInTaskbar=false,Left=-3000,Top=0,WindowStartupLocation=WindowStartupLocation.Manual};
         editor.Failure=ex=>Console.Error.WriteLine(ex);
         editor.Ready=Run;
-        var timer=new DispatcherTimer {Interval=TimeSpan.FromSeconds(24)};
+        var timer=new DispatcherTimer {Interval=TimeSpan.FromSeconds(55)};
         timer.Tick+=delegate { Console.Error.WriteLine("Timeout"); editor.Close(); };
         timer.Start();
         app.Run(editor);
@@ -42,9 +42,33 @@ public class Tests {
         using(var file=File.Create(Path.Combine(folder,name+".png")))
             await editor.View.CoreWebView2.CapturePreviewAsync(CoreWebView2CapturePreviewImageFormat.Png,file);
     }
+    // Measure synchronous keystroke work, excluding compositor and IPC delays.
+    static async Task Benchmark() {
+        await Eval(@"window.timings={};
+            window.pressDigit=()=>{
+                const start=performance.now();
+                math.dispatchEvent(new KeyboardEvent('keydown',{key:'7',code:'Digit7',bubbles:true}));
+                window.samples.push(performance.now()-start);
+            }");
+        foreach (var scenario in new[]{"plain","template"}) {
+            await Eval(@"fresh('x+'.repeat(45)); math.position=math.lastOffset;
+                if('"+scenario+@"'==='template')command(groups[0][1]);
+                window.samples=[];");
+            for(int i=0;i<24;i++) {
+                await Eval("pressDigit()");
+                await Task.Delay(20);
+            }
+            await Eval(@"if((math.value.match(/۷/g)||[]).length!==24)throw Error('Dropped digits: '+math.value);
+                const a=samples.slice(4).sort((a,b)=>a-b);
+                timings['"+scenario+@"']={median:a[10],p95:a[18],mean:a.reduce((a,b)=>a+b)/a.length}");
+        }
+        Console.WriteLine("WebView key handlers (ms): "+await editor.View.ExecuteScriptAsync("timings"));
+        await Eval("fresh()");
+    }
     static async void Run() {
         try {
             await Eval("$('reset').click()");
+            await Benchmark();
             await Shot("home");
             await Eval(@"function type(key){math.dispatchEvent(new KeyboardEvent('keydown',{key,bubbles:true}))}
                 type('1');type('2');type('3');
@@ -61,7 +85,7 @@ public class Tests {
             await Shot("night");
             await Eval(@"$('reset').click();fresh();
                 if(config.lang!=='fa'||config.font!=='B Nazanin'||config.number!=='fa')throw Error('defaults');
-                source.value='\\frac{12}{3}';source.dispatchEvent(new Event('input'));
+                source.value='\\frac{12}{3}';source.dispatchEvent(new InputEvent('input',{inputType:'insertFromPaste'}));
                 if(!math.value.includes('۱۲')||!source.value.includes('۳'))throw Error('source digits');
                 if(!toMathML(source.value,true).includes('<mn>۱۲</mn>'))throw Error('numeric MathML');
                 $('spacePlus').click();
@@ -72,9 +96,7 @@ public class Tests {
             await Shot("persian");
             await Eval("fresh();openGallery(2)");
             await Shot("chemistry");
-            await Eval("$('atom').click();$('mass').value='23';$('charge').value='+';atomFormula()");
-            await Shot("atom");
-            await Eval("$('atomInsert').click();if(!source.value.includes('Na'))throw Error(source.value);fresh();command(groups[0][1])");
+            await Eval("$('galleryClose').click();fresh();command(groups[0][1])");
             await Shot("fraction");
             await Eval(@"const btn=$('slots').querySelectorAll('button')[1];
                 if (!btn) throw Error(math.value+' '+JSON.stringify(Array.from({length:math.lastOffset},(_,i)=>math.getElementInfo(i+1)?.latex)));
@@ -91,11 +113,26 @@ public class Tests {
                 fresh();command(groups[2].find(tool=>tool[1]==='Conditions'));
                 if($('slots').childElementCount!==3)throw Error('labels '+source.value);");
             await Shot("conditions");
-            await Eval(@"fresh();command(groups[2].find(tool=>tool[1]==='Nuclide ion'));
+            await Eval(@"fresh();command(groups[2].find(tool=>tool[1]==='Four corners'));
                 if($('slots').childElementCount!==6)throw Error('nuclide '+JSON.stringify(Array.from({length:math.lastOffset},(_,i)=>math.getElementInfo(i+1)?.latex)));
+                if(!$('slots').children[3].classList.contains('active'))throw Error('nucleus not selected');
+                if($('tools').children.length<22)throw Error('too few tools');
                 $('query').value='اگر و تنها اگر';findTools();
                 if(!$('results').textContent.includes('اگر و تنها اگر'))throw Error('search');");
             await Shot("ion");
+            await Eval(@"math.insert('Na');sync();if(!math.value.includes('Na'))throw Error('nucleus entry '+math.value);
+                for(const digit of ['۱۱','۲۳','۲','+']) {
+                    if(!slotOffsets.length)throw Error('corner missing');
+                    chooseSlot(slotOffsets[0]);typeDigit(digit);
+                }
+                if(slotOffsets.length||!toMathML(source.value,true).includes('۲۳'))throw Error('fill corners: '+math.value);");
+            await Shot("filled");
+            await Eval(@"$('nextTools').click();
+                if(toolPage!==1 || !$('tools').children.length)throw Error('next page');
+                $('previousTools').click();
+                if(toolPage!==0)throw Error('previous page');
+                fresh('X');math.selection=[0,math.lastOffset];command(corners);
+                if(!math.value.includes('X')||slotOffsets.length!==4)throw Error('wrap nucleus '+math.value);");
             await Eval("fresh();compact=true;apply('float')");
             editor.Width=690;editor.Height=445;
             await Shot("quick");
