@@ -10,6 +10,7 @@
   <link rel="stylesheet" href="style.css">
   <script defer src="mathlive.min.js"></script>
   <script defer src="formula.js"></script>
+  <script defer src="symbols.js"></script>
   <script defer src="editor.js"></script>
 </head>
 <body>
@@ -27,7 +28,7 @@
     <button id="save" data-icon="save" data-tip="save"></button>
     <span id="filename"></span>
     <div class="stretch"></div>
-    <button id="float" data-icon="float" data-tip="float"></button>
+    <button id="float" class="outlined" data-icon="float" data-tip="float"><span id="floatCaption"></span></button>
     <button id="theme" data-icon="moon" data-tip="theme"></button>
     <button id="settings" data-icon="settings" data-tip="settings"></button>
     <i></i>
@@ -35,13 +36,14 @@
     <button id="insert" class="primary" data-icon="word" data-tip="insert"><span data-t="insert"></span></button>
   </header>
   <section class="palette">
-    <nav><div id="tabs"></div><button id="search" data-icon="search" data-tip="search"><span data-t="search"></span><kbd>Ctrl K</kbd></button></nav>
-    <div id="tools"></div>
+    <nav><button id="library" data-icon="grid" data-tip="library"><span data-t="library"></span></button><div id="tabs"></div><button id="search" data-icon="search" data-tip="search"><span data-t="search"></span><kbd>Ctrl K</kbd></button></nav>
+    <div class="strip"><div id="tools"></div><button id="more" data-tip="more"></button></div>
   </section>
   <main>
     <div id="canvas">
       <div class="topline">
         <span class="dot"></span><strong data-t="visual"></strong>
+        <button id="codeVisibility" data-tip="code"></button>
         <div class="stretch"></div>
         <button id="undo" data-icon="undo" data-tip="undo"></button>
         <button id="redo" data-icon="redo" data-tip="redo"></button>
@@ -54,6 +56,7 @@
         <div id="hint" data-t="hint"></div>
       </div>
       <div id="examples"><small data-t="examples"></small></div>
+      <div id="slots" hidden></div>
     </div>
     <section id="code">
       <div class="topline"><b dir="ltr"><em>&lt;/&gt;</em> LaTeX</b><span id="warning" data-t="warning" hidden></span><div class="stretch"></div>
@@ -95,6 +98,29 @@
     </form>
   </dialog>
   <dialog id="finder"><input type="search" id="query" autocomplete="off"><div id="results"></div></dialog>
+  <dialog id="gallery">
+    <div class="title"><h2 data-t="library"></h2><button id="galleryClose" data-icon="x" data-tip="close"></button></div>
+    <div class="browse">
+      <aside id="categories"></aside>
+      <div class="collection">
+        <div class="galleryHead"><strong id="collectionName"></strong><button class="outlined" id="atom" data-t="atom" hidden></button></div>
+        <div id="symbols"></div>
+      </div>
+    </div>
+  </dialog>
+  <dialog id="nucleus">
+    <div class="title"><h2 data-t="atom"></h2><button id="atomClose" data-icon="x" data-tip="close"></button></div>
+    <div class="fields">
+      <div id="atomPreview"></div>
+      <label><span data-t="element"></span><select id="element" dir="ltr"></select></label>
+      <label><span data-t="atomic"></span><input id="atomic" type="checkbox" checked></label>
+      <label><span data-t="mass"></span><input id="mass" dir="ltr" inputmode="numeric" maxlength="3" placeholder="23"></label>
+      <label><span data-t="quantity"></span><input id="quantity" dir="ltr" inputmode="numeric" maxlength="3" placeholder="2"></label>
+      <label><span data-t="charge"></span><input id="charge" dir="ltr" maxlength="3" placeholder="2+"></label>
+      <small id="invalidAtom" data-t="invalidAtom" hidden></small>
+    </div>
+    <div class="actions"><button id="atomReset" data-t="reset"></button><button class="primary" id="atomInsert" data-t="place"></button></div>
+  </dialog>
   <dialog id="shortcuts"><div class="title"><h2 data-t="hotkeys"></h2><button id="dismiss" data-icon="x" data-tip="close"></button></div><div id="keyList"></div></dialog>
   <section id="batch" hidden><h2 data-t="working"></h2><p></p><button class="primary" id="finish" data-t="close" hidden></button></section>
   <div id="toast" role="status" hidden></div>

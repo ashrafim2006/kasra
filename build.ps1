@@ -1,4 +1,4 @@
-param([switch]$Test,[switch]$WordTest,[switch]$Package)
+param([switch]$Test,[switch]$WordTest,[switch]$Package,[switch]$WebOnly)
 $ErrorActionPreference = 'Stop'
 Set-Location $PSScriptRoot
 $framework = "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319"
@@ -15,16 +15,20 @@ Get-PackageFile 'https://api.nuget.org/v3-flatcontainer/microsoft.web.webview2/1
 tar -xf .deps/mathlive.tgz -C .deps
 if ($LASTEXITCODE) {throw 'MathLive extraction failed'}
 if (!(Test-Path .deps/wv/lib/net462/Microsoft.Web.WebView2.Wpf.dll)) { Expand-Archive .deps/wv.zip .deps/wv -Force }
-Copy-Item .deps/wv/lib/net462/Microsoft.Web.WebView2.Core.dll,.deps/wv/lib/net462/Microsoft.Web.WebView2.Wpf.dll,.deps/wv/runtimes/win-x64/native/WebView2Loader.dll,.deps/wv/LICENSE.txt,.deps/wv/NOTICE.txt out -Force
+if (!$WebOnly) {
+    Copy-Item .deps/wv/lib/net462/Microsoft.Web.WebView2.Core.dll,.deps/wv/lib/net462/Microsoft.Web.WebView2.Wpf.dll,.deps/wv/runtimes/win-x64/native/WebView2Loader.dll,.deps/wv/LICENSE.txt,.deps/wv/NOTICE.txt out -Force
+}
 Copy-Item .deps/package/mathlive.min.js,.deps/package/mathlive-static.css,.deps/package/mathlive-fonts.css,.deps/package/LICENSE.txt,.deps/package/fonts,web/* out/web -Recurse -Force
 Copy-Item word-addin.ps1 out -Force
 $refs = @("System.Xaml","System.Xml.Linq","System.Web.Extensions","Microsoft.CSharp") | ForEach-Object { "/r:$_.dll" }
 $refs += @("WindowsBase","PresentationFramework","PresentationCore") | ForEach-Object { "/r:$framework\WPF\$_.dll" }
 $refs += @("Core","Wpf") | ForEach-Object { "/r:out\Microsoft.Web.WebView2.$_.dll" }
-& $compiler /nologo /codepage:65001 /target:library /out:out\Kasra.Word.dll office\Ribbon.cs
-if ($LASTEXITCODE) {throw 'Ribbon build failed'}
-& $compiler /nologo /codepage:65001 /target:winexe /platform:x64 /optimize+ /out:out\Kasra.exe @refs app\*.cs
-if ($LASTEXITCODE) {throw 'Editor build failed'}
+if (!$WebOnly) {
+    & $compiler /nologo /codepage:65001 /target:library /out:out\Kasra.Word.dll office\Ribbon.cs
+    if ($LASTEXITCODE) {throw 'Ribbon build failed'}
+    & $compiler /nologo /codepage:65001 /target:winexe /platform:x64 /optimize+ /out:out\Kasra.exe @refs app\*.cs
+    if ($LASTEXITCODE) {throw 'Editor build failed'}
+}
 if ($Test -or $WordTest) {
     & $compiler /nologo /codepage:65001 /target:exe /platform:x64 /main:Tests /out:out\Tests.exe @refs app\*.cs tests\*.cs
     if ($LASTEXITCODE) {throw 'Test build failed'}
@@ -33,6 +37,8 @@ if ($Test -or $WordTest) {
         if ($LASTEXITCODE) {throw 'Tests failed'}
     }
     if ($WordTest) {
+        node tests/formula.cjs --word-fixture
+        if ($LASTEXITCODE) {throw 'Failed to prepare math samples'}
         & .\out\Tests.exe --word
         if ($LASTEXITCODE) {throw 'Word tests failed'}
     }

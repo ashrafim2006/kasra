@@ -6,6 +6,12 @@ MathfieldElement.soundsDirectory = null;
 MathfieldElement.fontsDirectory = './fonts';
 
 const vocabulary = {
+  library:['همه نمادها','All symbols'],more:['بیشتر','More'],element:['عنصر','Element'],
+  atom:['ساخت ایزوتوپ و یون','Build isotope or ion'],atomic:['نمایش عدد اتمی','Show atomic number'],
+  mass:['عدد جرمی','Mass number'],quantity:['تعداد اتم‌ها','Atom count'],charge:['بار یون','Charge'],
+  invalidAtom:['جرم و تعداد باید عدد مثبت و بار به شکل + یا ۲− باشد.','Enter positive numbers and a charge like + or 2−.'],
+  place:['درج در فرمول','Insert formula'],hideCode:['مخفی کردن لاتک','Hide LaTeX'],showCode:['نمایش لاتک','Show LaTeX'],
+  full:['پنجره کامل','Full window'],pick:['انتخاب خانه','Choose a slot'],slot:['خانه','Slot'],
   brand:['کسرا','Kasra'],new:['فرمول جدید','New formula'],open:['باز کردن','Open'],save:['ذخیره','Save'],
   saveAs:['ذخیره با نام دیگر','Save as'],settings:['تنظیمات','Settings'],theme:['پوسته','Theme'],
   float:['پنجره شناور','Floating window'],copy:['کپی لاتک','Copy LaTeX'],insert:['درج در ورد','Insert in Word'],
@@ -34,6 +40,7 @@ const shortcuts = {new:'Ctrl+N',open:'Ctrl+O',save:'Ctrl+S',saveAs:'Ctrl+Shift+S
   search:'Ctrl+K',settings:'Ctrl+,',float:'Ctrl+Shift+F',source:'Ctrl+L',undo:'Ctrl+Z',redo:'Ctrl+Y',select:'Ctrl+A',copySelected:'Ctrl+C',
   paste:'Ctrl+V',cut:'Ctrl+X',spacePlus:'Alt+→',spaceMinus:'Alt+←',plus:'Ctrl++',minus:'Ctrl+−',resetZoom:'Ctrl+0',hotkeys:'F1'};
 const icons={
+  grid:'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',
   new:'M14 2H5v20h14V7z M14 2v6h5 M9 14h6m-3-3v6',
   open:'M3 19V5h7l2 3h8v3 M3 20l3-9h16l-3 9z',
   save:'M4 3h13l4 4v14H3V3z M8 3v6h8V3 M7 21v-8h10v8',
@@ -57,26 +64,6 @@ function icon(button,key) {
 }
 document.querySelectorAll('[data-icon]').forEach(b=>icon(b,b.dataset.icon));
 
-const groups = [
-  [['ساختارها','Structures'],
-    ['کسر','Fraction','\\frac{#@}{#?}','\\frac{a}{b}'],['توان','Power','^{#?}','x^n'],
-    ['اندیس','Subscript','_{#?}','x_i'],['رادیکال','Root','\\sqrt{#@}','\\sqrt{x}'],
-    ['پرانتز','Fences','\\left(#@\\right)','(x)'],['قدر مطلق','Absolute','\\left|#@\\right|','|x|'],
-    ['انتگرال','Integral','\\int_{#?}^{#?}#@\\,dx','\\int_a^b'],
-    ['مجموع','Sum','\\sum_{i=1}^{#?}#@','\\sum'],
-    ['حد','Limit','\\lim_{#?\\to #?}#@','\\lim_{x\\to a}'],
-    ['ماتریس','Matrix','\\begin{bmatrix}#?&#?\\\\#?&#?\\end{bmatrix}','\\begin{bmatrix}a&b\\\\c&d\\end{bmatrix}'],
-    ['دستگاه','Cases','\\begin{cases}#?&#?\\\\#?&#?\\end{cases}','\\begin{cases}a\\\\b\\end{cases}'],
-    ['بردار','Vector','\\vec{#@}','\\vec{v}']],
-  [['عملگرها','Operators'],['جمع و تفریق','Plus minus','\\pm'],['ضرب','Times','\\times'],['تقسیم','Divide','\\div'],['نقطه','Dot','\\cdot'],['نابرابر','Not equal','\\ne'],['کوچکتر مساوی','Less equal','\\le'],['بزرگتر مساوی','Greater equal','\\ge'],['تقریب','Approx','\\approx'],['تناسب','Proportional','\\propto'],['هم‌نهشت','Equivalent','\\equiv'],['بی‌نهایت','Infinity','\\infty'],['استنتاج','Implies','\\Rightarrow']],
-  [['یونانی','Greek'],...('آلفا بتا گاما دلتا اپسیلون زتا اتا تتا یوتا کاپا لامبدا مو نو خی پی رو سیگما تاو فی پسای امگا دلتا سیگما امگا'.split(' ').map((fa,i)=>{
-     const name='alpha beta gamma delta epsilon zeta eta theta iota kappa lambda mu nu xi pi rho sigma tau phi psi omega Delta Sigma Omega'.split(' ')[i];
-     return [fa,name,'\\'+name];
-  }))],
-  [['توابع','Functions'],...['sin','cos','tan','cot','ln','log','arcsin','arccos','arctan','max','min','exp'].map(n=>[n,n,'\\'+n+'\\left(#@\\right)','\\'+n])],
-  [['مجموعه‌ها','Sets'],['عضویت','In','\\in'],['عدم عضویت','Not in','\\notin'],['اجتماع','Union','\\cup'],['اشتراک','Intersection','\\cap'],['زیرمجموعه','Subset','\\subset'],['زیرمجموعه مساوی','Subset equal','\\subseteq'],['تهی','Empty','\\emptyset'],['طبیعی','Natural','\\mathbb{N}'],['صحیح','Integer','\\mathbb{Z}'],['حقیقی','Real','\\mathbb{R}'],['برای هر','For all','\\forall'],['وجود دارد','Exists','\\exists']],
-  [['فیزیک','Physics'],['مشتق جزئی','Partial','\\partial'],['نابلا','Nabla','\\nabla'],['پلانک','Planck','\\hbar'],['درجه','Degree','^{\\circ}','\\circ'],['زاویه','Angle','\\angle'],['عمود','Perp','\\perp'],['موازی','Parallel','\\parallel'],['تغییر','Delta','\\Delta'],['یکا','Unit','\\,\\mathrm{#?}','\\mathrm{kg}'],['علامت میانگین','Mean','\\bar{#@}','\\bar{x}'],['کلاه','Hat','\\hat{#@}','\\hat{v}'],['فلش','Arrow','\\to']]
-];
 
 const defaults = {lang:'fa',appearance:'day',number:'fa',font:'B Nazanin',points:14,match:true,
   smart:true,showSource:true,space:100,brace:84,offset:0,zoom:150};
@@ -97,32 +84,42 @@ function button(container,click,label) {
 }
 function preview(b,latex) {
   const el=document.createElement('span');
-  el.className='formula'+(/begin|frac|int_/.test(latex)?' tall':'');
-  el.innerHTML=MathLive.convertLatexToMarkup(latex);
+  el.className='formula'+(/begin|frac|int_|binom|underset|overbrace|underbrace/.test(latex)?' tall':'');
+  el.innerHTML=MathLive.convertLatexToMarkup(fmt(latex.startsWith('\\x')?wordLatex(latex):latex));
   b.prepend(el);
 }
 function command(tool) {
   $('finder').close();
+  $('gallery').close();
   math.focus();
-  math.insert(tool[2],{format:'latex',selectionMode:'placeholder'});
+  math.insert(fmt(tool[2]),{format:'latex',selectionMode:'placeholder'});
   sync();
 }
 function toolButton(container,tool) {
   const b=button(container,()=>command(tool));
   const label=document.createElement('small');
   label.textContent=tool[index()];
-  b.title=label.textContent;
+  b.title=tool[0]+' · '+tool[1];
   preview(b,tool[3]||tool[2]);
   b.append(label);
+  if(tool[5]) {
+    const n=document.createElement('sup');n.textContent=fmt(tool[5]);b.append(n);
+  }
 }
 function toolbar() {
   $('tabs').replaceChildren();
   $('tools').replaceChildren();
   groups.forEach(([names],i)=>{
-    const b=button($('tabs'),()=>{group=i;toolbar();math.focus()},names[index()]);
+    const b=button($('tabs'),()=>{
+      if(i===group) return openGallery(i);
+      group=i;toolbar();math.focus();
+    },names[index()]);
     if(i===group) b.className='active';
   });
-  groups[group].slice(1).forEach(item=>toolButton($('tools'),item));
+  $('tabs').querySelector('.active').scrollIntoView({block:'nearest',inline:'nearest'});
+  groups[group].slice(1,12).forEach(item=>toolButton($('tools'),item));
+  $('tools').scrollLeft=0;
+  setText('more',t('more')+' · '+fmt(groups[group].length-1));
   $('examples').querySelectorAll('button').forEach(b=>b.remove());
   for(const sample of ['x^2+y^2=r^2','\\frac{-b\\pm\\sqrt{b^2-4ac}}{2a}','\\int_0^1 x^2\\,dx']) {
     const b=button($('examples'),()=>{math.focus();math.insert(fmt(sample),{format:'latex'});sync()});
@@ -130,17 +127,100 @@ function toolbar() {
     preview(b,fmt(sample));
   }
 }
+function openGallery(i) {
+  const [names,...tools]=groups[i];
+  if(!$('gallery').open) $('gallery').showModal();
+  $('categories').replaceChildren();
+  groups.forEach(([labels],n)=>{
+    const b=button($('categories'),()=>openGallery(n),labels[index()]);
+    if(n===i) b.className='active';
+  });
+  $('categories').querySelector('.active').scrollIntoView({block:'nearest'});
+  $('atom').hidden=!['Chemistry','Elements'].includes(names[1]);
+  setText('collectionName',names[index()]+' · '+fmt(tools.length));
+  const grid=$('symbols');
+  grid.replaceChildren();
+  grid.classList.toggle('elements',names[1]==='Elements');
+  tools.forEach(tool=>toolButton(grid,tool));
+  grid.scrollTop=0;
+  group=i;toolbar();
+}
+function atomFormula() {
+  const [mass,quantity,charge]=['mass','quantity','charge'].map(id=>digits($(id).value.trim(),false).replace('−','-'));
+  const z=+$('element').value;
+  const ok=(!mass||(/^[1-9]\d*$/.test(mass)&&+mass>=z)) &&
+    (!quantity||/^[1-9]\d*$/.test(quantity)) && (!charge||/^(?:[1-9]\d?)?[+-]$/.test(charge));
+  $('atomInsert').disabled=!ok;
+  $('invalidAtom').hidden=ok;
+  $('atomPreview').replaceChildren();
+  if(!ok) return '';
+  const atomic=$('atomic').checked;
+  const left=(mass||atomic?'{}':'')+(mass?'^{'+mass+'}':'')+(atomic?'_{'+z+'}':'');
+  const formula=left+'\\mathrm{'+elements[z-1]+'}'+(quantity?'_{'+quantity+'}':'')+(charge?'^{'+charge+'}':'');
+  preview($('atomPreview'),formula);
+  return formula;
+}
+function clearAtom() {
+  $('element').value=11;
+  $('atomic').checked=true;
+  for(const id of ['mass','quantity','charge']) $(id).value='';
+  atomFormula();
+}
+function chooseSlot(offset) {
+  math.focus();
+  math.selection=[offset-1,offset];
+  markSlot();
+}
+function markSlot() {
+  const [a,b]=math.selection.ranges[0];
+  for(const btn of $('slots').querySelectorAll('button'))
+    btn.classList.toggle('active',a===b-1 && +btn.dataset.offset===b);
+}
+function slots() {
+  const row=$('slots');
+  row.hidden=true;
+  row.replaceChildren();
+  if(!math.value.includes('\\placeholder')) return;
+  const label=document.createElement('small');label.textContent=t('pick');row.append(label);
+  let count=0;
+  for(let i=1;i<=math.lastOffset;i++) {
+    if(!/^(?:\\(?:mathrm|text)\{)?\\placeholder/.test(math.getElementInfo(i)?.latex||'')) continue;
+    const b=button(row,()=>chooseSlot(i),fmt(++count));
+    b.dataset.offset=i;
+    b.title=t('slot')+' '+fmt(count);
+  }
+  row.hidden=!count;
+  markSlot();
+}
+function clickSlot(e) {
+  if(e.button!==0 || e.shiftKey) return;
+  for(const b of $('slots').querySelectorAll('button')) {
+    const bounds=math.getElementInfo(+b.dataset.offset)?.bounds;
+    if(!bounds || e.clientX<bounds.left-2 || e.clientX>bounds.right+2 ||
+        e.clientY<bounds.top-2 || e.clientY>bounds.bottom+2) continue;
+    e.preventDefault();e.stopImmediatePropagation();
+    chooseSlot(+b.dataset.offset);
+    return;
+  }
+}
+function normalize(s) {
+  return digits(s,false).toLowerCase().replace(/ي/g,'ی').replace(/ك/g,'ک').replace(/[\s‌\-]/g,'');
+}
 function findTools() {
-  const q=$('query').value.trim().toLowerCase();
+  const q=normalize($('query').value);
   const results=$('results');
   results.replaceChildren();
-  for(const key of ['settings','insert','float','open','save','copy','spacePlus','spaceMinus','hotkeys','theme','spacing']) {
-    if(vocabulary[key].join(' ').toLowerCase().includes(q))
+  for(const key of ['library','atom','settings','insert','float','open','save','copy','spacePlus','spaceMinus','hotkeys','theme','spacing']) {
+    if(normalize(vocabulary[key].join(' ')).includes(q))
       button(results,()=>{$('finder').close();$(key).click()},t(key));
   }
-  for(const g of groups) for(const tool of g.slice(1)) {
-    if(tool.join(' ').toLowerCase().includes(q)) toolButton(results,tool);
-  }
+  const found=groups.flatMap(([labels,...tools])=>{
+    const category=normalize(labels.join(' ')+(labels[1]==='Arrows'?' فلش پیکان':''));
+    return category.includes(q)?tools:tools.filter(tool=>normalize(tool.join(' ')).includes(q));
+  });
+  const rank=tool=>tool.slice(0,3).some(s=>normalize(s)===q)?0:1;
+  if(q) found.sort((a,b)=>rank(a)-rank(b));
+  found.slice(0,60).forEach(tool=>toolButton(results,tool));
   if(!results.children.length) results.textContent=t('nothing');
 }
 function translate() {
@@ -154,6 +234,8 @@ function translate() {
   });
   math.setAttribute('aria-label',t('visual'));
   $('query').placeholder=t('search');
+  $('element').replaceChildren(...elements.map((s,i)=>new Option((i+1)+' · '+s+(index()?'':' · '+elementNames[i]),i+1)));
+  clearAtom();
   $('keyList').replaceChildren();
   for(const [k,value] of Object.entries(shortcuts)) {
     const row=document.createElement('div'), keys=document.createElement('kbd');
@@ -170,6 +252,7 @@ function apply(key) {
   icon($('theme'),config.appearance==='night'?'sun':'moon');
   document.body.classList.toggle('compact',compact);
   $('float').classList.toggle('active',compact);
+  setText('floatCaption',t(compact?'full':'float'));
   $('missing').hidden=fonts.includes(config.font);
   for(const k of Object.keys(defaults)) {
     const input=$(k);
@@ -190,11 +273,14 @@ function apply(key) {
   if(!sheet) {
     sheet=document.createElement('style');sheet.id='kasra-style';math.shadowRoot.append(sheet);
   }
-  sheet.textContent='.ML__cmr{font-family:KaTeX_Main,'+JSON.stringify(effectiveFont())+',Tahoma!important}'+
+  sheet.textContent='.ML__placeholder{cursor:pointer;border-radius:4px}'+
+    '.ML__placeholder:hover,.ML__placeholder.ML__selected,.ML__placeholder-selected{background:var(--mint);color:var(--accent)!important;box-shadow:0 0 0 2px var(--accent)}'+
+    '.ML__cmr{font-family:KaTeX_Main,'+JSON.stringify(effectiveFont())+',Tahoma!important}'+
     '.ML__text{font-family:'+JSON.stringify(effectiveFont())+',Tahoma!important}'+
+    '.ML__nulldelimiter + .ML__mtable + [class*="ML__delim-"],'+
     '[class*="ML__delim-"]:has(+ .ML__mtable + .ML__nulldelimiter):first-child{display:inline-block;transform-origin:center;transform:translateY('+config.offset+'%) scaleY('+config.brace/100+')}';
-  source.hidden=!config.showSource;
-  icon($('toggleCode'),config.showSource?'down':'up');
+  $('code').hidden=!config.showSource;
+  setText('codeVisibility',t(config.showSource?'hideCode':'showCode'));
   if(!key || key==='number') {
     source.value=fmt(source.value);
     math.setValue(fmt(math.value),{silenceNotifications:true});
@@ -208,6 +294,7 @@ function state() {
   if(next!==dirty) {dirty=next;send('dirty',{flag:dirty})}
   setText('filename',(name||t('new'))+(dirty?' •':''));
   $('hint').hidden=$('examples').hidden=!!source.value;
+  slots();
 }
 function sync() {
   source.value=fmt(math.value);
@@ -257,6 +344,13 @@ function wire() {
   }
   source.oninput=readSource;
   math.addEventListener('input',sync);
+  math.addEventListener('selection-change',markSlot);
+  math.addEventListener('pointerdown',clickSlot,true);
+  $('nucleus').oninput=atomFormula;
+  for(const id of ['tabs','tools','slots']) $(id).onwheel=e=>{
+    if(!e.deltaY||e.ctrlKey) return;
+    $(id).scrollLeft+=e.deltaY*(index()?1:-1);
+  };
   math.addEventListener('paste',e=>{
     const text=e.clipboardData?.getData('text/plain');
     if(!text) return;
@@ -281,6 +375,13 @@ function wire() {
     copy,copySource:copy,insert,undo:()=>math.executeCommand('undo'),redo:()=>math.executeCommand('redo'),
     spacePlus:()=>{math.focus();math.insert('\\,');sync()},spaceMinus:()=>{math.focus();math.insert('\\!');sync()},
     toggleCode:()=>change('showSource',!config.showSource),
+    codeVisibility:()=>change('showSource',!config.showSource),
+    library:()=>openGallery(group),more:()=>openGallery(group),galleryClose:()=>$('gallery').close(),
+    atom:()=>{$('nucleus').showModal();atomFormula()},atomClose:()=>$('nucleus').close(),
+    atomReset:clearAtom,atomInsert:()=>{
+      const value=atomFormula();
+      if(value){$('nucleus').close();command(['','',value])}
+    },
     plus:()=>zoom(10),minus:()=>zoom(-10),zoom:()=>zoom(0),resetZoom:()=>zoom(0),
     hotkeys:()=>$('shortcuts').showModal(),dismiss:()=>$('shortcuts').close(),
     search:()=>{$('query').value='';findTools();$('finder').showModal();$('query').focus()},

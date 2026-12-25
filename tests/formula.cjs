@@ -1,5 +1,6 @@
 const assert = require('node:assert/strict');
-const {digits,scan,convertAll} = require('../web/formula.js');
+const {digits,scan,convertAll,toMathML} = require('../web/formula.js');
+const {groups,elements,elementNames}=require('../web/symbols.js');
 (async () => {
   global.MathLive = await import('../.deps/package/mathlive-ssr.min.mjs');
   assert.equal(digits('0١۲3۴56۷89', true), '۰۱۲۳۴۵۶۷۸۹');
@@ -23,4 +24,35 @@ const {digits,scan,convertAll} = require('../web/formula.js');
     assert.equal(convertAll('$'+latex+'$',false)[0].xml,null);
   }
   console.log('Formula conversion tests passed');
+  assert.equal(new Set(elements).size,118);
+  assert.equal(elementNames.length,118);
+  assert.equal(elements[10],'Na');
+  assert.equal(elements[78],'Au');
+  assert.equal(elements[117],'Og');
+  let count=0;
+  for(const [category,...tools] of groups) for(const [fa,en,template,sample] of tools) {
+    assert.ok(fa && en && template,category[1]);
+    const filled=template.replace(/#[?@]/g,'x');
+    for (const latex of new Set([filled,sample||filled])) {
+      assert.deepEqual(MathLive.validateLatex(latex),[],en);
+      assert.doesNotMatch(MathLive.convertLatexToMarkup(latex),/ML__error/,en);
+    }
+    assert.ok(toMathML(filled,true),en);
+    count++;
+  }
+  assert.match(toMathML('\\overline{AB}',false),/<mover.*A.*B.*‾/);
+  assert.match(toMathML('\\xrightarrow[P]{T}',false),/<munderover.*→.*P.*T/);
+  assert.match(toMathML('{}^{23}_{11}\\mathrm{Na}^{+}',true),/<msubsup><mi[^>]*>.*<\/mi><mn>۱۱<\/mn><mn>۲۳<\/mn>.*Na.*\+/);
+  assert.match(convertAll('\\begin{rcases}x\\\\y\\end{rcases}',true)[0].xml,/<mtable.*<mo>}<\/mo>/);
+  console.log(count+' catalog entries validated');
+  if(process.argv.includes('--word-fixture')) {
+    const sample = [
+      '\\triangle ABC\\cong\\triangle DEF','\\overline{AB}', '\\sin(x)\\Leftrightarrow y',
+      'P(A\\mid B)', '{}^{23}_{11}\\mathrm{Na}^{+}', 'A\\xrightarrow[P]{T}B',
+      '\\begin{rcases}a\\\\b\\end{rcases}', 'a\\equiv b\\pmod{n}'
+    ].map(s=>'$'+s+'$').join(' ; ');
+    const items=convertAll(sample,true);
+    assert.equal(items.length,8);
+    require('node:fs').writeFileSync('out/word-samples.json',JSON.stringify(items));
+  }
 })().catch(err=>{console.error(err);process.exitCode=1});

@@ -10,7 +10,7 @@ function unescaped(s, i) {
   return n % 2 === 0;
 }
 function scan(text) {
-  const opening = /\\begin\{(equation\*?|align\*?|aligned|cases|[pbvV]?matrix|gather\*?)\}|\\\(|\\\[|\$\$?/g;
+  const opening = /\\begin\{(equation\*?|align\*?|aligned|r?cases|[pbvV]?matrix|gather\*?)\}|\\\(|\\\[|\$\$?/g;
   const items = [];
   let m;
   while ((m = opening.exec(text))) {
@@ -33,6 +33,28 @@ function scan(text) {
   }
   return items;
 }
+// MathLive's visual parser knows these constructs but its MathML exporter
+// can drop their body, or emit scripts with no base. Normalize only for Word.
+const mathAliases={
+  overline:'\\overset{‾}',underline:'\\underset{‾}',overparen:'\\overset{⏜}',
+  overleftarrow:'\\overset{\\leftarrow}',overrightarrow:'\\overset{\\rightarrow}',
+  overleftrightarrow:'\\overset{\\leftrightarrow}',widehat:'\\hat',
+  overbrace:'\\overset{⏞}',underbrace:'\\underset{⏟}',
+  bmod:'\\mathrm{mod}',limsup:'\\operatorname{lim\\,sup}',liminf:'\\operatorname{lim\\,inf}',
+  longrightarrow:'\\rightarrow',longleftarrow:'\\leftarrow',iff:'\\Leftrightarrow'
+};
+function wordLatex(src) {
+  return src.replace(/\{\}(?=[_^])/g,'{\\mathrm{\u200b}}')
+    .replace(/\\not\s*\\equiv\b/g,'≢')
+    .replace(/\\pmod\s*\{([^{}]+)\}/g,'(\\mathrm{mod}\\,$1)')
+    .replace(/\\(xrightarrow|xleftarrow)\s*(?:\[([^\[\]]*)\])?\s*\{((?:[^{}]|\{[^{}]*\})*)\}/g,
+      (_,cmd,below,above)=>{
+        const arrow=cmd==='xrightarrow'?'\\rightarrow':'\\leftarrow';
+        const top=above?'\\overset{'+above+'}{'+arrow+'}':arrow;
+        return below?'\\underset{'+below+'}{'+top+'}':top;
+      })
+    .replace(/\\([a-zA-Z]+)/g,(all,cmd)=>Object.hasOwn(mathAliases,cmd)?mathAliases[cmd]:all);
+}
 function toMathML(latex, persian) {
   const src = digits(latex, false);
   let depth = 0;
@@ -44,8 +66,9 @@ function toMathML(latex, persian) {
   if (depth || /[_^]\s*(?:$|\})/.test(src)) throw Error('Unclosed group');
   if (!src || src.length > 20000 || /\\(?:placeholder|html\w*|href|url|includegraphics|def|newcommand)\b|(?<!\\)[%$]/.test(src)
       || MathLive.validateLatex(src).length) throw Error('Unsupported syntax');
-  const xml = MathLive.convertLatexToMathMl(src);
-  if (!xml || /<merror|<menclose[^>]*notation="box"><mspace|□|⬚|>\?<\/m(?:frac|root|sup|sub)|<msqrt><\/msqrt>|&nbsp;/.test(xml)) throw Error('Incomplete expression');
+  const xml = MathLive.convertLatexToMathMl(wordLatex(src))
+    .replace(/<mi>([‾⏜⏞⏟])<\/mi>/g,'<mo stretchy="true">$1</mo>');
+  if (!xml || /<merror|<menclose[^>]*notation="box"><mspace|⬚|>\?<\/m(?:frac|root|sup|sub)|<msqrt><\/msqrt>|&nbsp;|<mo>undefined|<munderover\s*>[←→]/.test(xml)) throw Error('Incomplete expression');
   return xml.replace(/>([^<>]+)</g, (_, s) => '>' +
     s.replace(/&#(?:x[\da-f]+|\d+);|[0-9]+/gi, t => t.startsWith('&') ? t : digits(t,persian)) + '<');
 }
