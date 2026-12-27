@@ -9,12 +9,19 @@ const vocabulary = {
   library:['همه نمادها','All symbols'],more:['همه','All'],
   hideCode:['مخفی کردن لاتک','Hide LaTeX'],showCode:['نمایش لاتک','Show LaTeX'],
   nextTools:['نمادهای بعدی','Next symbols'],previousTools:['نمادهای قبلی','Previous symbols'],
-  full:['پنجره کامل','Full window'],pick:['انتخاب خانه','Choose a slot'],slot:['خانه','Slot'],
+  full:['پنجره کامل','Full window'],
+  guide:['↑ توان     ↓ اندیس     ← → حرکت روی خط اصلی','↑ Superscript     ↓ Subscript     ← → Baseline'],
+  upperLeft:['↖ بالا چپ','↖ Top left'],lowerLeft:['↙ پایین چپ','↙ Bottom left'],
+  upperRight:['بالا راست ↗','Top right ↗'],lowerRight:['پایین راست ↘','Bottom right ↘'],
+  addRow:['+ سطر','+ Row'],addColumn:['+ ستون','+ Column'],
+  baselineMove:['حرکت روی خط اصلی','Move along baseline'],verticalMove:['توان، اندیس یا سطر مجاور','Scripts or adjacent row'],
+  leftScript:['اندیس‌های سمت چپ','Left scripts'],
+  baseFirst:['اول نماد پایه را بنویسید','Type a base symbol first'],
   brand:['کسرا','Kasra'],new:['فرمول جدید','New formula'],open:['باز کردن','Open'],save:['ذخیره','Save'],
   saveAs:['ذخیره با نام دیگر','Save as'],settings:['تنظیمات','Settings'],theme:['پوسته','Theme'],
   float:['پنجره شناور','Floating window'],copy:['کپی لاتک','Copy LaTeX'],insert:['درج در ورد','Insert in Word'],
   search:['جستجوی ابزار','Search tools'],visual:['ویرایش بصری','Visual editor'],undo:['واگرد','Undo'],redo:['از نو','Redo'],
-  hint:['فرمول را اینجا بنویسید','Type a formula here'],examples:['شروع با یک نمونه','Try an example'],
+  hint:['فرمول را اینجا بنویسید','Type a formula here'],
   spacePlus:['افزودن فاصله','Add thin space'],spaceMinus:['کاهش فاصله','Negative thin space'],
   code:['باز و بسته کردن لاتک','Toggle LaTeX'],warning:['کد ناقص یا ناشناخته','Invalid or unsupported input'],
   output:['اندازه خروجی','Output size'],hotkeys:['میانبرها','Shortcuts'],minus:['کوچک‌نمایی','Zoom out'],plus:['بزرگ‌نمایی','Zoom in'],
@@ -34,7 +41,7 @@ const vocabulary = {
   source:['رفتن به لاتک','Focus LaTeX'],select:['انتخاب همه','Select all'],paste:['چسباندن','Paste'],cut:['برش','Cut'],copySelected:['کپی','Copy'],
   wordError:['از باز بودن یک سند قابل ویرایش در ورد مطمئن شوید.','Open an editable Word document first.'],
 };
-const shortcuts = {new:'Ctrl+N',open:'Ctrl+O',save:'Ctrl+S',saveAs:'Ctrl+Shift+S',copy:'Ctrl+Shift+C',insert:'Ctrl+Enter',
+const shortcuts = {baselineMove:'← →',verticalMove:'↑ ↓',leftScript:'Alt+↑ / ↓',new:'Ctrl+N',open:'Ctrl+O',save:'Ctrl+S',saveAs:'Ctrl+Shift+S',copy:'Ctrl+Shift+C',insert:'Ctrl+Enter',
   search:'Ctrl+K',settings:'Ctrl+,',float:'Ctrl+Shift+F',source:'Ctrl+L',undo:'Ctrl+Z',redo:'Ctrl+Y',select:'Ctrl+A',copySelected:'Ctrl+C',
   paste:'Ctrl+V',cut:'Ctrl+X',spacePlus:'Alt+→',spaceMinus:'Alt+←',plus:'Ctrl++',minus:'Ctrl+−',resetZoom:'Ctrl+0',hotkeys:'F1'};
 const icons={
@@ -93,22 +100,29 @@ function command(tool) {
   $('finder').close();
   $('gallery').close();
   math.focus();
-  const isCorners=tool===corners||tool===chemicalCorners;
-  const [a,b]=math.selection.ranges[0];
-  const empty=!math.value;
-  let template=fmt(tool[2]);
-  // Keep the selected nucleus intact and never absorb an unrelated preceding symbol.
-  if(isCorners && a!==b) template=template.replace('{#?}^','{#0}^');
-  math.insert(template,{format:'latex',selectionMode:'placeholder'});
-  sync();
-  if(isCorners && empty && slotOffsets.length===5) chooseSlot(slotOffsets[2]);
+  const action=tool[2];
+  if(action==='@corners') {
+    navigation.cancel();
+    $('cornerMenu').hidden=!$('cornerMenu').hidden;
+    return;
+  }
+  $('cornerMenu').hidden=true;
+  if(action.startsWith('@')) {
+    if(!navigation.vertical(action.startsWith('@upper'),action.endsWith('Left'),true))
+      toast(t('baseFirst'));
+    return;
+  }
+  const template=fmt(action);
+  if(!navigation.write(template)) {
+    math.insert(template,{format:'latex',selectionMode:'placeholder'});
+    sync();
+  }
 }
 const shortLabels={
   'Four corners':'چهارگوشه','Right brace':'آکولاد راست','Left brace':'آکولاد چپ',
   'Right three':'۳ سطر راست','Left three':'۳ سطر چپ','Closing brace':'بسته','Opening brace':'باز',
   'Scripts':'دو اندیس','Nth root':'ریشه n','Nested fraction':'کسری','Parenthesized':'پرانتزی',
-  '3x3 matrix':'۳×۳','Aligned':'ستونی','Coefficient':'ضریب','Polyatomic ion':'چنداتمی',
-  'Conditions':'شرایط','Gas evolved':'خروج گاز','Atomic number':'اتمی','Mass number':'جرمی',
+  '3x3 matrix':'۳×۳','Aligned':'ستونی','Gas evolved':'خروج گاز',
   'Single bond':'یگانه','Double bond':'دوگانه','Triple bond':'سه‌گانه','Dative bond':'داتیو',
   'Electron pair':'جفت','Radical':'رادیکال','Partial positive':'جزئی مثبت'
 };
@@ -149,12 +163,6 @@ function toolbar() {
   });
   $('tabs').querySelector('.active').scrollIntoView({block:'nearest',inline:'nearest'});
   fillTools();
-  $('examples').querySelectorAll('button').forEach(b=>b.remove());
-  for(const sample of ['x^2+y^2=r^2','\\frac{-b\\pm\\sqrt{b^2-4ac}}{2a}','\\int_0^1 x^2\\,dx']) {
-    const b=button($('examples'),()=>{math.focus();math.insert(fmt(sample),{format:'latex'});sync()});
-    b.title=sample;
-    preview(b,fmt(sample));
-  }
 }
 function openGallery(i) {
   const [names,...tools]=groups[i];
@@ -171,62 +179,6 @@ function openGallery(i) {
   tools.forEach(tool=>toolButton(grid,tool));
   grid.scrollTop=0;
   group=i;toolbar();
-}
-function chooseSlot(offset) {
-  math.focus();
-  math.selection=[offset-1,offset];
-  markSlot();
-}
-let slotOffsets=[];
-function markSlot() {
-  if(!slotOffsets.length) return;
-  const [a,b]=math.selection.ranges[0];
-  for(const btn of $('slots').querySelectorAll('button'))
-    btn.classList.toggle('active',a===b-1 && +btn.dataset.offset===b);
-}
-function slots(latex) {
-  const row=$('slots');
-  if(!latex.includes('\\placeholder')) {
-    if(slotOffsets.length) {row.hidden=true;row.replaceChildren();slotOffsets=[]}
-    return;
-  }
-  // The pinned MathLive model exposes the same flat offsets as getElementInfo.
-  // Its read-only list lets us avoid a DOM bounds measurement per atom.
-  const atoms=math._mathfield?.model?.atoms;
-  const offsets=[];
-  if(atoms) {
-    for(let i=1;i<atoms.length;i++) if(atoms[i].type==='placeholder') offsets.push(i);
-  } else {
-    for(let i=1;i<=math.lastOffset;i++)
-      if(/^(?:\\(?:mathrm|text)\{)?\\placeholder/.test(math.getElementInfo(i)?.latex||'')) offsets.push(i);
-  }
-  if(offsets.length!==slotOffsets.length || row.dataset.locale!==config.lang+config.number) {
-    row.dataset.locale=config.lang+config.number;
-    row.replaceChildren();
-    const label=document.createElement('small');label.textContent=t('pick');row.append(label);
-    offsets.forEach((offset,i)=>{
-      const b=button(row,()=>chooseSlot(slotOffsets[i]),fmt(i+1));
-      b.title=t('slot')+' '+fmt(i+1);
-    });
-    row.hidden=!offsets.length;
-  }
-  slotOffsets=offsets;
-  offsets.forEach((value,i)=>{
-    const b=row.children[i+1];
-    if(+b.dataset.offset!==value) b.dataset.offset=value;
-  });
-  markSlot();
-}
-function clickSlot(e) {
-  if(e.button!==0 || e.shiftKey) return;
-  for(const b of $('slots').querySelectorAll('button')) {
-    const bounds=math.getElementInfo(+b.dataset.offset)?.bounds;
-    if(!bounds || e.clientX<bounds.left-2 || e.clientX>bounds.right+2 ||
-        e.clientY<bounds.top-2 || e.clientY>bounds.bottom+2) continue;
-    e.preventDefault();e.stopImmediatePropagation();
-    chooseSlot(+b.dataset.offset);
-    return;
-  }
 }
 function normalize(s) {
   return digits(s,false).toLowerCase().replace(/ي/g,'ی').replace(/ك/g,'ک').replace(/[\s‌\-]/g,'');
@@ -296,8 +248,7 @@ function apply(key) {
   if(!sheet) {
     sheet=document.createElement('style');sheet.id='kasra-style';math.shadowRoot.append(sheet);
   }
-  sheet.textContent='.ML__placeholder{cursor:pointer;border-radius:4px}'+
-    '.ML__placeholder:hover,.ML__placeholder.ML__selected,.ML__placeholder-selected{background:var(--mint);color:var(--accent)!important;box-shadow:0 0 0 2px var(--accent)}'+
+  sheet.textContent=':host(.waiting) .ML__caret{visibility:hidden}'+
     '.ML__cmr{font-family:KaTeX_Main,'+JSON.stringify(effectiveFont())+',Tahoma!important}'+
     '.ML__text{font-family:'+JSON.stringify(effectiveFont())+',Tahoma!important}'+
     '.ML__nulldelimiter + .ML__mtable + [class*="ML__delim-"],'+
@@ -312,23 +263,23 @@ function apply(key) {
   localStorage.setItem('kasra-settings',JSON.stringify(config));
 }
 function change(k,v) {config[k]=v;apply(k)}
-function state(updateSlots=true) {
+function state() {
   const text=source.value;
   const next=text!==baseline;
   if(next!==dirty) {dirty=next;send('dirty',{flag:dirty})}
   const title=(name||t('new'))+(dirty?' •':'');
   if($('filename').textContent!==title) setText('filename',title);
-  if($('hint').hidden!==!!text) $('hint').hidden=$('examples').hidden=!!text;
-  if(updateSlots) slots(text);
+  $('hint').hidden=$('guide').hidden=!!text||!!math.lastOffset;
 }
-let revision=0;
+let revision=0, navigation;
 function sync() {
   revision++;
-  const text=math.value;
+  const text=math.value.replace(/\\placeholder\{\}/g,'');
   const normalized=(config.number==='fa'?/[0-9٠-٩]/:/[۰-۹٠-٩]/).test(text)?fmt(text):text;
   if(source.value!==normalized) source.value=normalized;
   if(!$('warning').hidden) $('warning').hidden=true;
   state();
+  navigation.changed();
 }
 function typeDigit(key) {
   const before=revision;
@@ -344,7 +295,8 @@ function previewSource() {
     if(text && MathLive.validateLatex(text).length) throw Error('Invalid LaTeX');
     math.setValue(text,{silenceNotifications:true});
     $('warning').hidden=true;
-    slots(text);
+    navigation.invalidate();
+    navigation.changed();
   } catch { $('warning').hidden=false; }
 }
 function readSource() {
@@ -352,7 +304,7 @@ function readSource() {
   const text=fmt(source.value);
   if(text!==source.value) {source.value=text;source.setSelectionRange(start,end)}
   previewSource();
-  state(false);
+  state();
 }
 function toast(message) {
   clearTimeout(timer);
@@ -362,6 +314,7 @@ function toast(message) {
 }
 function insert() {
   try {
+    if(math.value.includes('\\placeholder')) throw Error('Empty required slot');
     const xml=toMathML(source.value,config.number==='fa');
     send('insert',{xml,size:+$('size').value,font:effectiveFont()});
   } catch { toast(t('empty')) }
@@ -371,15 +324,32 @@ function copy() {
   send('copy',{text:source.value});
 }
 function fresh(text='',file='') {
+  navigation.cancel();
+  $('cornerMenu').hidden=true;
   name=file;
   baseline=source.value=fmt(text.trim().replace(/^\$\$([\s\S]*)\$\$$/,'$1').replace(/^\$([^$]*)\$$/,'$1'));
   math.setValue('',{silenceNotifications:true});
   readSource();
   math.resetUndo();
+  // resetUndo() clears the initial state too in MathLive 0.111.4.
+  math._mathfield.snapshot();
   math.focus();
 }
 function zoom(delta) {change('zoom',delta?Math.min(400,Math.max(50,config.zoom+delta)):defaults.zoom)}
 function wire() {
+  navigation=createNavigation(math,document.querySelector('.sheet'),fmt,sync);
+  for(const id of ['library','more','search']) $(id).onmousedown=e=>e.preventDefault();
+  for(const b of document.querySelectorAll('#cornerMenu button,#addRow,#addColumn')) {
+    b.onmousedown=e=>e.preventDefault();
+    if(b.dataset.side) b.onclick=()=>{
+      if(navigation.vertical(b.dataset.level==='up',b.dataset.side==='left',true)) $('cornerMenu').hidden=true;
+      else toast(t('baseFirst'));
+    };
+  }
+  $('closeCorners').onclick=()=>{$('cornerMenu').hidden=true;math.focus()};
+  for(const [id,cmd] of [['addRow','addRowAfter'],['addColumn','addColumnAfter']]) {
+    $(id).onclick=()=>{navigation.cancel();math.focus();math.executeCommand(cmd);sync()};
+  }
   for(const key of Object.keys(defaults)) if(key!=='zoom') {
     const el=$(key);
     el.oninput=()=>change(key,el.type==='checkbox'?el.checked:typeof defaults[key]==='number'?+el.value:el.value);
@@ -391,21 +361,19 @@ function wire() {
       const normalized=fmt(source.value);
       if(normalized!==source.value) {source.value=normalized;source.setSelectionRange(start,end)}
     }
-    state(false);
+    state();
     clearTimeout(sourceTimer);
     sourceTimer=setTimeout(previewSource,65);
   };
   source.onblur=()=>{if(sourceTimer) previewSource()};
   math.addEventListener('input',sync);
-  math.addEventListener('selection-change',markSlot);
-  math.addEventListener('pointerdown',clickSlot,true);
   new ResizeObserver(()=>{
     const size=Math.max(1,Math.floor($('tools').clientWidth/(compact?51:58)))*2;
     if(size!==pageSize) fillTools(Math.floor(toolPage*pageSize/size));
   }).observe($('tools'));
-  for(const id of ['tabs','slots']) $(id).onwheel=e=>{
+  $('tabs').onwheel=e=>{
     if(!e.deltaY||e.ctrlKey) return;
-    $(id).scrollLeft+=e.deltaY*(index()?1:-1);
+    $('tabs').scrollLeft+=e.deltaY*(index()?1:-1);
   };
   math.addEventListener('paste',e=>{
     const text=e.clipboardData?.getData('text/plain');
@@ -413,7 +381,7 @@ function wire() {
     e.preventDefault();e.stopImmediatePropagation();
     const matches=scan(text.trim());
     const expr=matches.length===1 && matches[0].raw===text.trim()?matches[0].latex:text;
-    math.insert(fmt(expr),{format:'latex'});sync();
+    if(!navigation.write(fmt(expr))) {math.insert(fmt(expr),{format:'latex'});sync()}
   },true);
   document.querySelector('.sheet').onmousedown=e=>{if(e.target!==math){e.preventDefault();math.focus()}};
   $('size').oninput=()=>{wordSize=0;change('points',+$('size').value)};
@@ -443,6 +411,12 @@ function wire() {
   Object.entries(actions).forEach(([id,fn])=>{if($(id)) $(id).onclick=fn});
   document.addEventListener('keydown',e=>{
     if(document.querySelector('dialog[open]') || mode==='--convert') return;
+    if(e.key==='Escape' && !$('cornerMenu').hidden) {
+      $('closeCorners').click();e.preventDefault();e.stopImmediatePropagation();return;
+    }
+    if(e.target===math && navigation.keydown(e)) {
+      e.preventDefault();e.stopImmediatePropagation();return;
+    }
     let action;
     if(e.ctrlKey&&!e.altKey) {
       action=e.shiftKey?{KeyS:'saveAs',KeyF:'float',KeyC:'copy',Equal:'plus',KeyZ:'redo'}[e.code]:

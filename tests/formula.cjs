@@ -27,12 +27,17 @@ const {groups}=require('../web/symbols.js');
   assert.ok(!groups.some(g=>g[0][1]==='Elements'));
   for(const name of ['Structures','Chemistry']) {
     const tool=groups.find(g=>g[0][1]===name).find(tool=>tool[1]==='Four corners');
-    assert.equal(tool[2].match(/#\?/g).length,5);
+    assert.equal(tool[2],'@corners');
   }
+  const chemistry=groups.find(g=>g[0][1]==='Chemistry').slice(1);
+  assert.ok(chemistry.every(t=>!t[2].includes('\\xrightarrow')));
+  assert.equal(chemistry.find(t=>t[1]==='Reaction')[2],'\\rightarrow');
   let count=0;
   for(const [category,...tools] of groups) for(const [fa,en,template,sample] of tools) {
     assert.ok(fa && en && template,category[1]);
-    const filled=template.replace(/#[?@]/g,'x');
+    const action=template.startsWith('@');
+    if(action) assert.match(template,/^@(?:corners|(?:upper|lower)(?:Left|Right))$/);
+    const filled=action?sample:template.replace(/#[?@]/g,'x');
     for (const latex of new Set([filled,sample||filled])) {
       assert.deepEqual(MathLive.validateLatex(latex),[],en);
       assert.doesNotMatch(MathLive.convertLatexToMarkup(latex),/ML__error/,en);

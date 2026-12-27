@@ -11,6 +11,7 @@
   <script defer src="mathlive.min.js"></script>
   <script defer src="formula.js"></script>
   <script defer src="symbols.js"></script>
+  <script defer src="navigation.js"></script>
   <script defer src="editor.js"></script>
 </head>
 <body>
@@ -50,6 +51,8 @@
       <div class="topline">
         <span class="dot"></span><strong data-t="visual"></strong>
         <button id="codeVisibility" data-tip="code"></button>
+        <button id="addRow" data-t="addRow" hidden></button>
+        <button id="addColumn" data-t="addColumn" hidden></button>
         <div class="stretch"></div>
         <button id="undo" data-icon="undo" data-tip="undo"></button>
         <button id="redo" data-icon="redo" data-tip="redo"></button>
@@ -61,8 +64,16 @@
         <math-field id="math" math-virtual-keyboard-policy="manual" smart-fence></math-field>
         <div id="hint" data-t="hint"></div>
       </div>
-      <div id="examples"><small data-t="examples"></small></div>
-      <div id="slots" hidden></div>
+      <div id="cornerMenu" hidden>
+        <button data-side="left" data-level="up" data-t="upperLeft"></button>
+        <button data-side="right" data-level="up" data-t="upperRight"></button>
+        <button data-side="left" data-level="down" data-t="lowerLeft"></button>
+        <button data-side="right" data-level="down" data-t="lowerRight"></button>
+        <button id="closeCorners" data-icon="x" data-tip="close"></button>
+      </div>
+      <div id="guide" data-t="guide"></div>
+      <span id="hoverSlot" aria-hidden="true" hidden></span>
+      <span id="slotCaret" aria-hidden="true" hidden></span>
     </div>
     <section id="code">
       <div class="topline"><b dir="ltr"><em>&lt;/&gt;</em> LaTeX</b><span id="warning" data-t="warning" hidden></span><div class="stretch"></div>

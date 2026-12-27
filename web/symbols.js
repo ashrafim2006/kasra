@@ -1,5 +1,5 @@
 'use strict';
-// Fields: Persian label | English label | insertion | optional sample | search aliases.
+// Fields: Persian label | English label | LaTeX or @action | sample | search aliases.
 // #? is a selectable slot. #@ wraps an existing selection or the previous argument.
 function catalog(fa,en,rows) {
   return [[fa,en], ...rows.trim().split('\n').map(line=>line.trim().split('|'))];
@@ -38,31 +38,30 @@ catalog('هندسه','Geometry',String.raw`
 دقیقه|Arcminute|^{\prime}|x^{\prime}
 ثانیه|Arcsecond|^{\prime\prime}|x^{\prime\prime}
 رادیان|Radians|\mathrm{rad}
-مساحت|Area|S_{#?}|S_{ABC}
-محیط|Perimeter|P_{#?}|P_{ABC}
-نسبت|Ratio|#?:#?|a:b
+مساحت|Area|S
+محیط|Perimeter|P
+نسبت|Ratio|:|a:b
 تبدیل|Maps to|\mapsto
 `),
 catalog('شیمی','Chemistry',String.raw`
 عنصر|Element|\mathrm{#?}|\mathrm{Na}
-ایزوتوپ|Isotope|{}^{#?}_{#?}\mathrm{#?}|{}^{A}_{Z}\mathrm{X}|عدد اتمی عدد جرمی هسته
-یون|Ion|\mathrm{#?}^{#?}|\mathrm{Ca}^{2+}|بار یون
-مولکول|Molecule|\mathrm{#?}_{#?}|\mathrm{O}_{2}
-واکنش|Reaction|#?\rightarrow #?|\mathrm{A}\to\mathrm{B}|معادله واکنش
+عدد جرمی|Mass number|@upperLeft|{}^{A}X|ایزوتوپ بالا چپ
+عدد اتمی|Atomic number|@lowerLeft|{}_{Z}X|ایزوتوپ پایین چپ
+بار یون|Charge|@upperRight|X^{q}
+تعداد|Subscript|@lowerRight|X_n|مولکول
+واکنش|Reaction|\rightarrow|\rightarrow|معادله واکنش شرایط واکنش فلش کاتالیزور
 تعادل|Equilibrium|\rightleftharpoons
-شرایط واکنش|Conditions|\xrightarrow[#?]{#?}|\xrightarrow[P]{T}|فلش کاتالیزور
-گرما|Heat|\xrightarrow{\Delta}
+گرما|Heat|\Delta
+فشار|Pressure|P
+دما|Temperature|T
+نور|Light|h\nu
+کاتالیزور|Catalyst|@upperRight|\xrightarrow{\mathrm{Pt}}|شرایط واکنش
 رسوب|Precipitate|\downarrow
 گاز تولیدی|Gas evolved|\uparrow
-عدد جرمی|Mass number|{}^{#?}\mathrm{#?}|{}^{A}\mathrm{X}
-عدد اتمی|Atomic number|{}_{#?}\mathrm{#?}|{}_{Z}\mathrm{X}
-بار یون|Charge|^{#?}|\mathrm{X}^{q}
-کاتیون|Cation|\mathrm{#?}^{+}|\mathrm{Na}^{+}
-آنیون|Anion|\mathrm{#?}^{-}|\mathrm{Cl}^{-}
-یون چنداتمی|Polyatomic ion|\mathrm{#?}_{#?}^{#?}|\mathrm{SO}_{4}^{2-}
-ضریب واکنش|Coefficient|#?\mathrm{#?}_{#?}|2\mathrm{H}_{2}
-گروه|Group|\left(\mathrm{#?}\right)_{#?}|(\mathrm{OH})_{2}
-غلظت|Concentration|\left[\mathrm{#?}\right]|[\mathrm{A}]
+کاتیون|Cation|^{+}|X^{+}
+آنیون|Anion|^{-}|X^{-}
+گروه|Group|\left(#@\right)|(X)
+غلظت|Concentration|\left[#@\right]|[X]
 جامد|Solid|\mathrm{(s)}
 مایع|Liquid|\mathrm{(l)}
 گاز|Gas|\mathrm{(g)}
@@ -79,18 +78,12 @@ catalog('شیمی','Chemistry',String.raw`
 رادیکال آزاد|Radical|^{\bullet}|R^{\bullet}
 بار جزئی مثبت|Partial positive|\delta^{+}
 بار جزئی منفی|Partial negative|\delta^{-}
-آب‌پوشی|Hydrate|\cdot #?\mathrm{H}_{2}\mathrm{O}|\cdot n\mathrm{H}_{2}\mathrm{O}
+آب‌پوشی|Hydrate|\cdot
 اسیدیته|Acidity|\mathrm{pH}
 ثابت تعادل|Equilibrium constant|K_{\mathrm{eq}}
 آنتالپی|Enthalpy|\Delta H
 آنتروپی|Entropy|\Delta S
 انرژی آزاد|Free energy|\Delta G
-واکنش دوطرفه|Reversible|#?+#?\rightleftharpoons #?+#?|A+B\rightleftharpoons C+D
-واکنش موازنه|Equation|#?\mathrm{#?}+#?\mathrm{#?}\rightarrow #?\mathrm{#?}|aA+bB\to cC
-فشار و دما|Pressure and heat|\xrightarrow[P]{\Delta}
-نور|Light|\xrightarrow{h\nu}
-کاتالیزور|Catalyst|\xrightarrow{\mathrm{#?}}|\xrightarrow{\mathrm{Pt}}
-تعادل با برچسب|Rates|\underset{#?}{\overset{#?}{\rightleftharpoons}}|\underset{k_2}{\overset{k_1}{\rightleftharpoons}}
 `),
 catalog('آمار و احتمال','Statistics',String.raw`
 احتمال|Probability|P\left(#@\right)|P(A)
@@ -101,12 +94,11 @@ catalog('آمار و احتمال','Statistics',String.raw`
 انحراف معیار|Std deviation|\sigma
 واریانس جامعه|Population variance|\sigma^{2}
 ترکیب|Combination|\binom{#?}{#?}|\binom{n}{k}
-جایگشت|Permutation|{}_{#?}P_{#?}|{}_{n}P_{r}
+جایگشت|Permutation|P|{}_{n}P_{r}
 فاکتوریل|Factorial|#@!|n!
 توزیع نرمال|Normal|\mathcal{N}\left(#?,#?\right)|\mathcal{N}(\mu,\sigma^2)
 میانگین جامعه|Population mean|\mu
-فراوانی|Frequency|f_{#?}|f_i
-فراوانی نسبی|Relative frequency|\frac{f_{#?}}{#?}|\frac{f_i}{n}
+فراوانی|Frequency|f|f_i
 واریانس نمونه|Sample variance|s^{2}
 برآوردگر|Estimator|\hat{#@}|\hat{p}
 همبستگی|Correlation|\rho
@@ -117,18 +109,18 @@ catalog('آمار و احتمال','Statistics',String.raw`
 متمم|Complement|#@^{c}|A^{c}
 فضای نمونه|Sample space|\Omega
 پیشامد تهی|Impossible event|\varnothing
-تابع چگالی|Density|f_{#?}\left(#?\right)|f_X(x)
-تابع توزیع|CDF|F_{#?}\left(#?\right)|F_X(x)
+تابع چگالی|Density|f\left(#@\right)|f(x)
+تابع توزیع|CDF|F\left(#@\right)|F(x)
 دوجمله‌ای|Binomial|\operatorname{Bin}\left(#?,#?\right)|\operatorname{Bin}(n,p)
 پواسون|Poisson|\operatorname{Pois}\left(#?\right)|\operatorname{Pois}(\lambda)
 کی‌دو|Chi-square|\chi^{2}
 فرض صفر|Null hypothesis|H_{0}
 فرض مقابل|Alternative|H_{1}
-چارک|Quartile|Q_{#?}|Q_1
+چارک|Quartile|Q|Q_1
 میانه|Median|\operatorname{Med}\left(#@\right)|\operatorname{Med}(X)
-رتبه استاندارد|Z-score|\frac{#?-\mu}{\sigma}|\frac{x-\mu}{\sigma}
+نمره استاندارد|Z-score|z
 توزیع|Distributed as|\sim
-اصل جمع|Total probability|\sum_{#?}^{#?}#@|\sum_{i=1}^{n}p_i
+مجموع|Sum|\sum|\sum_{i=1}^{n}p_i
 `),
 catalog('گسسته و منطق','Discrete & logic',String.raw`
 اگر و تنها اگر|Iff|\Leftrightarrow||اگر و فقط اگر هم ارزی دوشرطی iff
@@ -152,7 +144,7 @@ catalog('گسسته و منطق','Discrete & logic',String.raw`
 ناهم‌ارز|Not equivalent|\not\equiv
 شرط دوطرفه|Biconditional|\leftrightarrow
 شرطی|Conditional|\rightarrow
-هم‌نهشتی پیمانه‌ای|Congruence|#?\equiv #?\pmod{#?}|a\equiv b\pmod{n}
+پیمانه|Congruence|\pmod{#?}|\pmod{n}|هم‌نهشتی پیمانه‌ای
 بخش‌پذیری|Divides|\mid
 بخش‌ناپذیری|Does not divide|\nmid
 باقیمانده|Modulo|\bmod
@@ -162,13 +154,13 @@ catalog('گسسته و منطق','Discrete & logic',String.raw`
 سقف|Ceiling|\left\lceil #@\right\rceil|\lceil x\rceil
 توان مجموعه|Power set|\mathcal{P}\left(#@\right)|\mathcal{P}(A)
 اندازه مجموعه|Cardinality|\left\lvert #@\right\rvert|\lvert A\rvert
-گراف|Graph|G=\left(#?,#?\right)|G=(V,E)
+گراف|Graph|G
 درجه رأس|Vertex degree|\deg\left(#@\right)|\deg(v)
 یال|Edge|\left\{#?,#?\right\}|\{u,v\}
 مرتبه رشد|Big O|\mathcal{O}\left(#@\right)|\mathcal{O}(n)
 تتا|Big theta|\Theta\left(#@\right)|\Theta(n)
 امگا|Big omega|\Omega\left(#@\right)|\Omega(n)
-رابطه بازگشتی|Recurrence|a_{#?}=#?|a_n=a_{n-1}
+جمله دنباله|Sequence term|a|a_n|رابطه بازگشتی
 ضرب دکارتی|Cartesian product|\times
 تفاضل متقارن|Symmetric difference|\triangle
 `),
@@ -177,12 +169,8 @@ catalog('پیکان‌ها','Arrows',String.raw`
 چپ|Left|\leftarrow||فلش چپ
 دوطرفه|Both ways|\leftrightarrow
 تعادل|Equilibrium|\rightleftharpoons
-بالای فلش|Above arrow|\xrightarrow{#?}|\xrightarrow{a}
-زیر فلش|Below arrow|\underset{#?}{\rightarrow}|\underset{b}{\rightarrow}
-بالا و پایین|Both labels|\xrightarrow[#?]{#?}|\xrightarrow[b]{a}|روی فلش
-چپ برچسب‌دار|Left labels|\xleftarrow[#?]{#?}|\xleftarrow[b]{a}
-فلش دوطرفه|Both directions|\overset{#?}{\leftrightarrow}|\overset{a}{\leftrightarrow}
-فلش تعادل|Equilibrium labels|\underset{#?}{\overset{#?}{\rightleftharpoons}}|\underset{b}{\overset{a}{\rightleftharpoons}}
+بالای فلش|Above arrow|@upperRight|\xrightarrow{a}|برچسب
+زیر فلش|Below arrow|@lowerRight|\underset{b}{\rightarrow}|برچسب
 روی نماد|Above|\overset{#?}{#@}|\overset{a}{X}
 زیر نماد|Below|\underset{#?}{#@}|\underset{b}{X}
 راست بلند|Long right|\longrightarrow
@@ -223,7 +211,7 @@ const additions={
 آکولاد تکی چپ|Opening brace|\{
 آکولاد جفت|Braces|\left\{#@\right\}|\{x\}
 براکت|Brackets|\left[#@\right]|[x]
-زیر و بالانویس|Scripts|_{#?}^{#?}|x_i^n
+زیر و بالانویس|Scripts|@corners|x_i^n
 ریشه دلخواه|Nth root|\sqrt[#?]{#@}|\sqrt[n]{x}
 کسر تودرتو|Nested fraction|\frac{#?}{#?+\frac{#?}{#?}}|\frac{a}{b+\frac{c}{d}}
 دترمینان|Determinant|\begin{vmatrix}#?&#?\\#?&#?\end{vmatrix}|\begin{vmatrix}a&b\\c&d\end{vmatrix}
@@ -278,8 +266,8 @@ const additions={
 مختلط|Complex|\mathbb{C}
 اعداد اول|Primes|\mathbb{P}
 تعریف مجموعه|Set builder|\left\{#?\mid #?\right\}|\{x\mid x>0\}
-اجتماع بزرگ|Big union|\bigcup_{#?}^{#?}#@|\bigcup_i A_i
-اشتراک بزرگ|Big intersection|\bigcap_{#?}^{#?}#@|\bigcap_i A_i
+اجتماع بزرگ|Big union|\bigcup|\bigcup_i A_i
+اشتراک بزرگ|Big intersection|\bigcap|\bigcap_i A_i
 الف|Aleph|\aleph
 بازه باز|Open interval|\left(#?,#?\right)|(a,b)
 بازه بسته|Closed interval|\left[#?,#?\right]|[a,b]
@@ -370,22 +358,22 @@ const calculus=catalog('حسابان و جبر','Calculus & algebra',String.raw`
 مشتق جزئی|Partial|\frac{\partial #?}{\partial #?}|\frac{\partial f}{\partial x}
 مشتق دوم|Second derivative|\frac{\mathrm{d}^{2}#?}{\mathrm{d}#?^{2}}|\frac{\mathrm{d}^{2}y}{\mathrm{d}x^{2}}
 مشتق با پریم|Prime|#@^{\prime}|f^{\prime}
-انتگرال نامعین|Integral|\int #@\,\mathrm{d}#?|\int f\,dx
-انتگرال معین|Definite|\int_{#?}^{#?}#@\,\mathrm{d}#?|\int_a^b
+انتگرال|Integral|\int|\int_a^b
+دیفرانسیل|Differential|\,\mathrm{d}|\mathrm{d}x
 دوگانه|Double|\iint
 سه‌گانه|Triple|\iiint
 مسیر بسته|Contour|\oint
-حاصل ضرب|Product|\prod_{#?}^{#?}#@|\prod_i
-مجموع|Sum|\sum_{#?}^{#?}#@|\sum_i
-حد|Limit|\lim_{#?\to #?}#@|\lim_{x\to a}
+حاصل ضرب|Product|\prod|\prod_i
+مجموع|Sum|\sum|\sum_i
+حد|Limit|\lim|\lim_{x\to a}
 حد راست|Right limit|\lim_{#?\to #?^{+}}#@|\lim_{x\to a^+}
 حد چپ|Left limit|\lim_{#?\to #?^{-}}#@|\lim_{x\to a^-}
 حد بالا|Limit superior|\limsup
 حد پایین|Limit inferior|\liminf
 کوچک‌ترین کران بالا|Supremum|\sup
 بزرگ‌ترین کران پایین|Infimum|\inf
-لگاریتم|Log base|\log_{#?}\left(#@\right)|\log_b(x)
-نمایی|Exponential|\mathrm{e}^{#?}|e^x
+لگاریتم|Log base|\log|\log_b(x)
+نمایی|Exponential|\mathrm{e}|e^x
 مزدوج|Conjugate|\bar{#@}|\bar{z}
 قسمت حقیقی|Real part|\Re
 قسمت موهومی|Imaginary part|\Im
@@ -410,9 +398,8 @@ const units=[['یکاها','Units'], ...unitSymbols.map(unit=>[unit,unit,'\\,\\m
 اهم|Ohm|\Omega
 سلسیوس|Celsius|^{\circ}\mathrm{C}|\degree\mathrm{C}
 `).slice(1)];
-// Empty base isolates the left scripts from whatever precedes the template.
-const corners=['اندیس چهارگوشه','Four corners','{}^{#?}_{#?}{#?}^{#?}_{#?}','{}^{a}_{b}X^{c}_{d}','بالا پایین چپ راست چهار گوشه توان اندیس'];
-const chemicalCorners=['اندیس چهارگوشه','Four corners','{}^{#?}_{#?}\\mathrm{#?}^{#?}_{#?}','{}^{A}_{Z}\\mathrm{X}_{n}^{q}','عدد اتمی جرم بار یون چهار گوشه'];
+const corners=['اندیس چهارگوشه','Four corners','@corners','{}^{a}_{b}X^{c}_{d}','بالا پایین چپ راست چهار گوشه توان اندیس'];
+const chemicalCorners=['اندیس چهارگوشه','Four corners','@corners','{}^{A}_{Z}\\mathrm{X}_{n}^{q}','عدد اتمی جرم بار یون چهار گوشه'];
 
 function expandCatalog(base) {
   const byName=Object.fromEntries(base.map(g=>[g[0][1],g]));
@@ -426,12 +413,12 @@ function expandCatalog(base) {
 }
 const baseGroups = [
   [['ساختارها','Structures'],
-    ['کسر','Fraction','\\frac{#@}{#?}','\\frac{a}{b}'],['توان','Power','^{#?}','x^n'],
-    ['اندیس','Subscript','_{#?}','x_i'],['رادیکال','Root','\\sqrt{#@}','\\sqrt{x}'],
+    ['کسر','Fraction','\\frac{#@}{#?}','\\frac{a}{b}'],['توان','Power','@upperRight','x^n'],
+    ['اندیس','Subscript','@lowerRight','x_i'],['رادیکال','Root','\\sqrt{#@}','\\sqrt{x}'],
     ['پرانتز','Fences','\\left(#@\\right)','(x)'],['قدر مطلق','Absolute','\\left|#@\\right|','|x|'],
-    ['انتگرال','Integral','\\int_{#?}^{#?}#@\\,dx','\\int_a^b'],
-    ['مجموع','Sum','\\sum_{i=1}^{#?}#@','\\sum'],
-    ['حد','Limit','\\lim_{#?\\to #?}#@','\\lim_{x\\to a}'],
+    ['انتگرال','Integral','\\int','\\int_a^b'],
+    ['مجموع','Sum','\\sum','\\sum'],
+    ['حد','Limit','\\lim','\\lim_{x\\to a}'],
     ['ماتریس','Matrix','\\begin{bmatrix}#?&#?\\\\#?&#?\\end{bmatrix}','\\begin{bmatrix}a&b\\\\c&d\\end{bmatrix}'],
     ['دستگاه چپ','Cases','\\begin{cases}#?&#?\\\\#?&#?\\end{cases}','\\begin{cases}a\\\\b\\end{cases}'],
     ['بردار','Vector','\\vec{#@}','\\vec{v}']],
